@@ -1,0 +1,1 @@
+# controllo-attrezzature-lotto13
