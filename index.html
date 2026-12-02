@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllo attrezzature offerte – Lotto 13 Difesa</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#17202e;--mut:#5d6b7e;--line:#dfe4ec;--pri:#1f3f7a;--ok:#1d7a46;--okbg:#e5f4ec;--par:#a06200;--parbg:#fff1d9;--ko:#b3261e;--kobg:#fde8e6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:17px}
+header p{margin:2px 0 0;font-size:12.5px;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 12px;color:var(--ink)}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.sm{padding:5px 9px;font-size:13px}
+.vlist .v{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.vlist .v:first-child{border-top:0}
+.v b{display:block}.v span{font-size:12.5px;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;margin-top:6px}
+.chip{padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:#fff}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:#bfe3cf}.chip.par{background:var(--parbg);color:var(--par);border-color:#f0d29a}.chip.ko{background:var(--kobg);color:var(--ko);border-color:#f3b9b4}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pri)}
+.zona{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--pri);font-weight:700;margin:16px 2px 6px}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.item.s-si{border-left-color:var(--ok)}.item.s-par{border-left-color:var(--par)}.item.s-no{border-left-color:var(--ko)}
+.top{display:flex;justify-content:space-between;gap:10px}
+.top b{font-weight:600}.forn{font-size:12.5px;color:var(--mut)}
+.q{white-space:nowrap;text-align:right;font-size:12.5px;color:var(--mut)}.q strong{display:block;font-size:20px;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{padding:8px 4px}
+.seg button.on.si{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.on.par{background:var(--par);color:#fff;border-color:var(--par)}
+.seg button.on.no{background:var(--ko);color:#fff;border-color:var(--ko)}
+.det{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.det input[type=number]{width:90px}
+.det .scarto{font-size:13px;font-weight:600}
+.scarto.neg{color:var(--ko)}.scarto.pos{color:var(--ok)}
+.note{margin-top:8px}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.photos .ph{position:relative}
+.photos img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.photos .x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;padding:0;background:var(--ko);color:#fff;border:0;font-size:12px;line-height:20px}
+.addph{display:inline-block;padding:5px 10px;border:1px dashed var(--mut);border-radius:8px;font-size:13px;cursor:pointer;color:var(--mut)}
+.addph input{display:none}
+pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;font-size:12.5px;max-height:340px;overflow:auto}
+.hide{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.muted{color:var(--mut);font-size:12.5px}
+.warn{background:var(--parbg);border:1px solid #f0d29a;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Controllo attrezzature offerte – Lotto 13</h1>
+  <p>Servizi di catering Ministero della Difesa · RTI Vivenda / Itaca · Migliorie di adeguamento dei siti (EDRC)</p>
+</header>
+<main id="app"></main>
+
+<script>
+// ---------- Catalogo (da Offerta Tecnica, pp. 29-47) ----------
+const Z={mov:"Movimentazione interna",sto:"Stoccaggio materie prime",mant:"Mantenimento temperature pasti veicolati",conf:"Confezionamento",dis:"Distribuzione",sic:"Sicurezza",com:"Confort e benessere ambienti di consumo"};
+const ZORD=["mov","sto","mant","conf","dis","sic","com"];
+const C={
+ c2:["Carrello di servizio a 2 ripiani con maniglia","Metalcarrelli"],
+ cp:["Carrello di servizio a pianale basso","Metalcarrelli"],
+ f1:["Armadio frigo digit. ad 1 anta positivo","Pugliainox / El Cafè"],
+ f2:["Armadio frigo digit. a 2 ante positivo","Pugliainox / El Cafè"],
+ cg:["Congelatore a pozzetto orizzontale 500 litri","Pugliainox / El Cafè"],
+ s12:["Scaffale in acciaio a 4 ripiani 1200x500x1800","Pugliainox / El Cafè"],
+ s15:["Scaffale in acciaio a 4 ripiani 1500x500x1800","Pugliainox / El Cafè"],
+ s18:["Scaffale in acciaio a 4 ripiani 1800x500x1800","Pugliainox / El Cafè"],
+ haccp:["Sistema HACCP per la rilevazione delle temperature delle celle","Grandimpianti"],
+ ts:["Termosigillatrice manuale da banco completa di stampo per piattini 180x180 mm","Pugliainox / El Cafè"],
+ am20:["Armadio mantenitore caldo portateglie 20 GN 1/1","Metalcarrelli"],
+ ac10:["Armadio caldo porta teglie carrellato 10 GN 1/1","Metalcarrelli"],
+ ac20:["Armadio caldo porta teglie carrellato 20 GN 1/1","Metalcarrelli"],
+ ac202:["Armadio caldo porta teglie carrellato 20 GN 2/1","Metalcarrelli"],
+ af16:["Armadio freddo portateglie carrellato 16 GN 1/1","Metalcarrelli"],
+ tav:["Tavolo mensa per adulti da 4 posti","Sud Arredi"],
+ sed:["Sedia per tavolo mensa adulti","Sud Arredi"],
+ iso:["Isola condimenti per sala mensa","Bandirali"],
+ cs:["Carrello sbarazzo vassoi per 20 vassoi formato GN-EN","Metalcarrelli"],
+ pos:["Tris di posate in acciaio","Bandirali"],
+ pf:["Piatto fondo in melamina","Bandirali"],
+ pp:["Piatto piano in melamina","Bandirali"],
+ pd:["Piattino frutta / dessert in melamina","Bandirali"],
+ vas:["Vassoio in laminato plastico Gastronorm 53x32,5 cm","Bandirali"],
+ lama:["Lama d'aria elettrica da posizionare sugli ingressi mensa (fornitura e posa)","Vortice"],
+ ec:["Elemento caldo con vasca 3 GN 1/1 a giorno + scorrivassoio lato cliente + sovrastruttura con luce e ripiano in vetro","Forcatering"],
+ ef3:["Elemento freddo con vasca 3 GN 1/1 a giorno + scorrivassoio lato cliente + sovrastruttura con luce e ripiano in vetro","Forcatering"],
+ vf:["Vetrina fredda con vasca 4 GN 1/1 con vano armadiato inferiore + scorrivassoio lato cliente","Forcatering"],
+ defi:["Defibrillatore","Schiller"],
+ tv:["LG QNED 55QNED80T6A TV QNED 55\"","LG"],
+ bal:["Calcio balilla o calcetto","Decathlon"],
+ pin:["Tavolo ping pong TTT 500 ITTF","Decathlon"]
+};
+// [codice, quantità, zona]
+const dist=(n,tav,sed,iso,cs,lama,extra)=>[...(tav?[["tav",tav,"dis"],["sed",sed,"dis"]]:[]),["iso",iso,"dis"],["cs",cs,"dis"],["pos",n,"dis"],["pf",n,"dis"],["pp",n,"dis"],["pd",n,"dis"],["vas",n,"dis"],...(lama?[["lama",lama,"dis"]]:[]),...(extra||[])];
+const com=[["tv",1,"com"],["bal",1,"com"],["pin",1,"com"]];
+const sto=(f1,f2,cg,s,haccp,s12=1)=>[...(f1?[["f1",f1,"sto"]]:[]),["f2",f2,"sto"],["cg",cg,"sto"],...(s12?[["s12",s,"sto"]]:[]),["s15",s,"sto"],...(s>=0&&haccp!==undefined&&s!==0?[]:[])];
+const FASCE={
+ "99":"Fino a 99 pasti medi/giorno","199":"Da 100 a 199 pasti medi/giorno","399":"Da 200 a 399 pasti medi/giorno","400":"Da 400 pasti medi/giorno"
+};
+const CAT={completo:{},veicolato:{}};
+// Catering completo
+CAT.completo["99"]=[["c2",1,"mov"],["cp",1,"mov"],["f2",1,"sto"],["cg",1,"sto"],["s12",1,"sto"],["s15",1,"sto"],...dist(100,0,0,1,2,0),...com];
+CAT.completo["199"]=[["c2",2,"mov"],["cp",2,"mov"],["f1",1,"sto"],["f2",1,"sto"],["cg",1,"sto"],["s12",1,"sto"],["s15",1,"sto"],["s18",1,"sto"],...dist(200,0,0,1,3,1),...com];
+CAT.completo["399"]=[["c2",3,"mov"],["cp",3,"mov"],["f1",2,"sto"],["f2",1,"sto"],["cg",1,"sto"],["s12",2,"sto"],["s15",2,"sto"],["s18",2,"sto"],["haccp",1,"sto"],...dist(350,10,40,1,4,2,[["ec",1,"dis"],["ef3",1,"dis"]]),["defi",1,"sic"],...com];
+CAT.completo["400"]=[["c2",3,"mov"],["cp",3,"mov"],["f1",2,"sto"],["f2",1,"sto"],["cg",1,"sto"],["s12",4,"sto"],["s15",4,"sto"],["s18",4,"sto"],["haccp",1,"sto"],["ts",1,"conf"],["am20",1,"conf"],...dist(400,20,80,1,4,2,[["ec",1,"dis"],["vf",1,"dis"]]),["defi",1,"sic"],...com];
+// Catering veicolato
+CAT.veicolato["99"]=[["c2",2,"mov"],["cp",2,"mov"],["ac10",1,"mant"],...dist(100,0,0,1,2,1),...com];
+CAT.veicolato["199"]=[["c2",2,"mov"],["cp",2,"mov"],["ac10",1,"mant"],["af16",1,"mant"],...dist(200,0,0,1,3,1),...com];
+CAT.veicolato["399"]=[["c2",3,"mov"],["cp",3,"mov"],["ac20",1,"mant"],["af16",1,"mant"],...dist(350,10,40,1,4,2,[["ec",1,"dis"],["ef3",1,"dis"]]),["defi",1,"sic"],...com];
+CAT.veicolato["400"]=[["c2",3,"mov"],["cp",3,"mov"],["ac202",1,"mant"],["af16",1,"mant"],["ts",1,"conf"],...dist(400,20,80,1,4,2,[["ec",1,"dis"],["vf",1,"dis"]]),["defi",1,"sic"],...com];
+
+function buildItems(tipo,fascia){
+  const arr=CAT[tipo][fascia].map(([k,q,z],i)=>({id:k+"_"+z,k,z,q,nome:C[k][0],forn:C[k][1]}));
+  return arr.sort((a,b)=>ZORD.indexOf(a.z)-ZORD.indexOf(b.z));
+}
+
+// ---------- Stato ----------
+const KEY="ctrl-attr-lotto13-v1";
+let DB={list:[],cur:null};
+let memPhotos={}; // id verifica -> {itemId:[dataURL]}
+try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){}
+let storageOK=true;
+function save(){
+  const copy=JSON.parse(JSON.stringify(DB));
+  try{localStorage.setItem(KEY,JSON.stringify(copy));storageOK=true}catch(e){
+    // se pieno: salva senza foto
+    try{copy.list.forEach(v=>v.foto={});localStorage.setItem(KEY,JSON.stringify(copy));}catch(e2){}
+    storageOK=false;
+  }
+}
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("it-IT"):"–";
+function cur(){return DB.list.find(v=>v.id===DB.cur)}
+const today=()=>new Date().toISOString().slice(0,10);
+
+// ---------- Home ----------
+function home(){
+  DB.cur=null;
+  const rows=DB.list.map(v=>{
+    const it=buildItems(v.tipo,v.fascia),done=it.filter(i=>v.r[i.id]?.s).length;
+    return `<div class="v"><div><b>${esc(v.edrc)}</b><span>${v.tipo==="completo"?"Catering completo":"Catering veicolato"} · ${FASCE[v.fascia]} · ${fmt(v.data)} · ${done}/${it.length} voci</span></div>
+    <div><button class="sm" data-open="${v.id}">Apri</button> <button class="sm" data-del="${v.id}">✕</button></div></div>`}).join("");
+  app.innerHTML=`
+  <div class="card"><h2>Nuova verifica</h2>
+    <label>EDRC / sito</label><input id="edrc" placeholder="Es. Reparto, caserma, distaccamento">
+    <div class="row"><div><label>Tipo di servizio</label><select id="tipo"><option value="completo">Catering completo</option><option value="veicolato">Catering veicolato</option></select></div>
+    <div><label>Fascia di pasti medi/giorno</label><select id="fascia">${Object.entries(FASCE).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div></div>
+    <div class="row"><div><label>Data verifica</label><input id="data" type="date" value="${today()}"></div>
+    <div><label>Verificatore</label><input id="op" placeholder="Nome e cognome"></div></div>
+    <button class="pri" id="crea">Crea e inizia il controllo</button>
+  </div>
+  <div class="card vlist"><h2>Verifiche salvate</h2>${rows||'<p class="muted">Nessuna verifica ancora.</p>'}
+  ${storageOK?"":'<div class="warn">Spazio del browser pieno: le foto non sono più salvate tra una visita e l\'altra. Copia il riepilogo.</div>'}
+  <p class="muted">I dati restano in questo browser e su questo dispositivo.</p></div>`;
+  $("#crea").onclick=()=>{
+    const edrc=$("#edrc").value.trim();
+    if(!edrc){$("#edrc").focus();$("#edrc").style.borderColor="var(--ko)";return}
+    const v={id:"v"+Date.now(),edrc,tipo:$("#tipo").value,fascia:$("#fascia").value,data:$("#data").value,op:$("#op").value.trim(),r:{},foto:{}};
+    DB.list.unshift(v);DB.cur=v.id;save();check();
+  };
+  app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{DB.cur=b.dataset.open;save();check()});
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.c){DB.list=DB.list.filter(v=>v.id!==b.dataset.del);save();home();return}
+    b.dataset.c=1;b.textContent="Conferma";b.style.color="var(--ko)";setTimeout(()=>{b.dataset.c="";b.textContent="✕";b.style.color=""},3000);
+  });
+}
+
+// ---------- Check ----------
+let filtro="tutte",tab="lista";
+function stat(v){
+  const it=buildItems(v.tipo,v.fascia);
+  let si=0,par=0,no=0,nd=0,scarti=0;
+  it.forEach(i=>{const r=v.r[i.id]||{};
+    if(r.s==="si")si++;else if(r.s==="par")par++;else if(r.s==="no")no++;else nd++;
+    if(r.s&&r.s!=="no"&&r.q!==undefined&&r.q!==""&&+r.q<i.q)scarti++;});
+  return {it,si,par,no,nd,scarti,tot:it.length};
+}
+function check(){
+  const v=cur();if(!v)return home();
+  const s=stat(v);
+  const pct=Math.round((s.tot-s.nd)/s.tot*100);
+  let body="";
+  if(tab==="lista"){
+    let last="";
+    s.it.forEach(i=>{
+      const r=v.r[i.id]||{};
+      if(filtro==="aperte"&&r.s)return;
+      if(filtro==="problemi"&&!(r.s==="no"||r.s==="par"||(r.s&&r.q!==undefined&&r.q!==""&&+r.q<i.q)))return;
+      if(i.z!==last){body+=`<div class="zona">${Z[i.z]}</div>`;last=i.z}
+      const sc=(r.q!==undefined&&r.q!=="")?(+r.q-i.q):null;
+      const ph=(v.foto[i.id]||[]);
+      body+=`<div class="item ${r.s?"s-"+r.s:""}" data-id="${i.id}">
+        <div class="top"><div><b>${esc(i.nome)}</b><div class="forn">${esc(i.forn)}</div></div><div class="q">offerti<strong>${i.q}</strong></div></div>
+        <div class="seg">
+          <button class="si ${r.s==="si"?"on":""}" data-s="si">Presente</button>
+          <button class="par ${r.s==="par"?"on":""}" data-s="par">Parziale</button>
+          <button class="no ${r.s==="no"?"on":""}" data-s="no">Assente</button>
+        </div>
+        <div class="det">
+          <span class="muted">Quantità rilevata</span>
+          <input type="number" min="0" inputmode="numeric" data-q value="${r.q??""}" placeholder="0">
+          <button class="sm" data-eq>= offerta</button>
+          ${sc!==null?`<span class="scarto ${sc<0?"neg":sc>0?"pos":""}">${sc===0?"conforme":(sc>0?"+":"")+sc+(sc<0?" mancanti":" in più")}</span>`:""}
+        </div>
+        <input class="note" data-n placeholder="Note (matricola, stato, motivo dello scarto…)" value="${esc(r.n||"")}">
+        <div class="photos">${ph.map((p,pi)=>`<div class="ph"><img src="${p}" alt="foto"><button class="x" data-rm="${pi}">×</button></div>`).join("")}
+          <label class="addph">📷 Foto<input type="file" accept="image/*" multiple data-ph></label></div>
+      </div>`;
+    });
+    if(!body)body='<div class="card muted">Nessuna voce con questo filtro.</div>';
+  }else{
+    body=`<div class="card"><h2>Riepilogo da copiare</h2><pre id="sum">${esc(summary(v,s))}</pre><button class="pri" id="copy">Copia riepilogo</button> <span class="muted" id="cmsg"></span></div>`;
+  }
+  app.innerHTML=`
+  <div class="bar">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div><b>${esc(v.edrc)}</b><div class="muted">${v.tipo==="completo"?"Catering completo":"Catering veicolato"} · ${FASCE[v.fascia]} · ${fmt(v.data)}${v.op?" · "+esc(v.op):""}</div></div>
+      <button class="sm" id="back">← Elenco</button></div>
+    <div class="prog" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+    <div class="stats"><span class="chip">${s.tot-s.nd}/${s.tot} verificate</span><span class="chip ok">${s.si} presenti</span><span class="chip par">${s.par} parziali</span><span class="chip ko">${s.no} assenti</span>${s.scarti?`<span class="chip ko">${s.scarti} con quantità inferiore</span>`:""}</div>
+    <div class="tabs" style="margin-top:8px"><button class="${tab==="lista"?"on":""}" data-tab="lista">Voci</button><button class="${tab==="sum"?"on":""}" data-tab="sum">Riepilogo</button>
+    ${tab==="lista"?`<select id="flt" style="width:auto;margin-left:auto"><option value="tutte" ${filtro==="tutte"?"selected":""}>Tutte</option><option value="aperte" ${filtro==="aperte"?"selected":""}>Da verificare</option><option value="problemi" ${filtro==="problemi"?"selected":""}>Con problemi</option></select>`:""}</div>
+  </div>${body}`;
+  bind(v);
+}
+function bind(v){
+  $("#back").onclick=()=>{save();home()};
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;check();window.scrollTo(0,0)});
+  const f=$("#flt");if(f)f.onchange=()=>{filtro=f.value;check()};
+  const cp=$("#copy");if(cp)cp.onclick=async()=>{
+    try{await navigator.clipboard.writeText($("#sum").textContent);$("#cmsg").textContent="Copiato."}catch(e){const r=document.createRange();r.selectNodeContents($("#sum"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$("#cmsg").textContent="Selezionato: copia con il tuo dispositivo."}
+  };
+  app.querySelectorAll(".item").forEach(el=>{
+    const id=el.dataset.id,item=buildItems(v.tipo,v.fascia).find(i=>i.id===id);
+    const R=()=>v.r[id]=v.r[id]||{};
+    const refresh=()=>{save();const y=scrollY;check();scrollTo(0,y)};
+    el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
+      const r=R();r.s=r.s===b.dataset.s?undefined:b.dataset.s;
+      if(r.s==="si"&&(r.q===undefined||r.q===""))r.q=item.q;
+      if(r.s==="no")r.q=0;
+      refresh();
+    });
+    el.querySelector("[data-q]").onchange=e=>{R().q=e.target.value===""?undefined:+e.target.value;refresh()};
+    el.querySelector("[data-eq]").onclick=()=>{R().q=item.q;refresh()};
+    el.querySelector("[data-n]").onchange=e=>{R().n=e.target.value;save()};
+    el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{(v.foto[id]||[]).splice(+b.dataset.rm,1);refresh()});
+    el.querySelector("[data-ph]").onchange=async e=>{
+      for(const file of e.target.files){try{const u=await shrink(file);(v.foto[id]=v.foto[id]||[]).push(u)}catch(_){}}
+      refresh();
+    };
+  });
+}
+function shrink(file){return new Promise((res,rej)=>{
+  const fr=new FileReader();fr.onerror=rej;
+  fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+    const M=480,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.6))};im.src=fr.result};
+  fr.readAsDataURL(file)})}
+function summary(v,s){
+  const L=[];
+  L.push(`CONTROLLO ATTREZZATURE OFFERTE – Lotto 13 Difesa (RTI Vivenda/Itaca)`);
+  L.push(`EDRC: ${v.edrc}`);
+  L.push(`Servizio: ${v.tipo==="completo"?"Catering completo":"Catering veicolato"} – ${FASCE[v.fascia]}`);
+  L.push(`Data verifica: ${fmt(v.data)}${v.op?" – Verificatore: "+v.op:""}`);
+  L.push(`Esito: ${s.si} presenti, ${s.par} parziali, ${s.no} assenti, ${s.nd} non verificate su ${s.tot} voci`);
+  const crit=[],ok=[],nv=[];
+  s.it.forEach(i=>{const r=v.r[i.id]||{};
+    const ln=`- ${i.nome} (${i.forn}): offerti ${i.q}, rilevati ${r.q??"n.d."}${r.n?" – "+r.n:""}${(v.foto[i.id]||[]).length?" – foto: "+v.foto[i.id].length:""}`;
+    if(!r.s)nv.push(`- ${i.nome} (offerti ${i.q})`);
+    else if(r.s==="no"||r.s==="par"||(r.q!==undefined&&r.q!==""&&+r.q<i.q))crit.push(`${ln} [${r.s==="no"?"ASSENTE":r.s==="par"?"PARZIALE":"QUANTITÀ INFERIORE"}]`);
+    else ok.push(ln)});
+  if(crit.length){L.push("","NON CONFORMITÀ / SCARTI",...crit)}
+  if(ok.length){L.push("","PRESENTI E CONFORMI",...ok)}
+  if(nv.length){L.push("","NON ANCORA VERIFICATE",...nv)}
+  return L.join("\n");
+}
+if(DB.cur&&cur())check();else home();
+</script>
+</body>
+</html>
