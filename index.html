@@ -56,6 +56,9 @@ pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:12px;border-ra
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .muted{color:var(--mut);font-size:12.5px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{padding:11px 8px;font-weight:600}
+button.wa{background:#25D366;color:#fff;border-color:#25D366}
 .warn{background:var(--parbg);border:1px solid #f0d29a;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
 </style>
 </head>
@@ -227,6 +230,9 @@ function check(){
   }else{
     body=`<div class="card"><h2>Riepilogo da copiare</h2><pre id="sum">${esc(summary(v,s))}</pre><button class="pri" id="copy">Copia riepilogo</button> <span class="muted" id="cmsg"></span></div>`;
   }
+  body+=`<div class="card"><h2>Chiudi la verifica</h2>
+    <div class="acts"><button class="pri" id="pdf">📄 Salva PDF</button><button class="wa" id="wa">Invia con WhatsApp</button></div>
+    <p class="muted" id="amsg">Il PDF contiene tutte le voci, le note, le foto e gli spazi per le firme. Da telefono "Invia con WhatsApp" allega il PDF; da computer apre WhatsApp con il riepilogo e salva il PDF da allegare.</p></div>`;
   app.innerHTML=`
   <div class="bar">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -245,6 +251,24 @@ function bind(v){
   const f=$("#flt");if(f)f.onchange=()=>{filtro=f.value;check()};
   const cp=$("#copy");if(cp)cp.onclick=async()=>{
     try{await navigator.clipboard.writeText($("#sum").textContent);$("#cmsg").textContent="Copiato."}catch(e){const r=document.createRange();r.selectNodeContents($("#sum"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$("#cmsg").textContent="Selezionato: copia con il tuo dispositivo."}
+  };
+  const msg=t=>{$("#amsg").textContent=t};
+  $("#pdf").onclick=async()=>{
+    try{msg("Preparo il PDF…");await loadJsPDF();buildPDF(v).save(fname(v));msg("PDF salvato.")}
+    catch(e){msg("Impossibile creare il PDF: serve la connessione internet al primo utilizzo.")}
+  };
+  $("#wa").onclick=async()=>{
+    const titolo=`Controllo attrezzature Lotto 13 – ${v.edrc} – ${fmt(v.data)}`;
+    let doc=null;
+    try{await loadJsPDF();doc=buildPDF(v);
+      const file=new File([doc.output("blob")],fname(v),{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:titolo,text:titolo});
+        msg("Scegli WhatsApp dal menu di condivisione.");return;
+      }
+    }catch(e){if(e&&e.name==="AbortError"){msg("Invio annullato.");return}}
+    if(doc){doc.save(fname(v));msg("PDF salvato: allegalo nella chat WhatsApp che si è aperta.")}
+    window.open("https://wa.me/?text="+encodeURIComponent(summary(v,stat(v))),"_blank");
   };
   app.querySelectorAll(".item").forEach(el=>{
     const id=el.dataset.id,item=buildItems(v.tipo,v.fascia).find(i=>i.id===id);
@@ -289,6 +313,97 @@ function summary(v,s){
   if(ok.length){L.push("","PRESENTI E CONFORMI",...ok)}
   if(nv.length){L.push("","NON ANCORA VERIFICATE",...nv)}
   return L.join("\n");
+}
+// ---------- PDF ----------
+const JSPDF_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+let jsLoad=null;
+function loadJsPDF(){
+  if(window.jspdf)return Promise.resolve();
+  if(!jsLoad)jsLoad=new Promise((res,rej)=>{const s=document.createElement("script");s.src=JSPDF_URL;s.onload=res;s.onerror=()=>{jsLoad=null;rej(new Error("jspdf"))};document.head.appendChild(s)});
+  return jsLoad;
+}
+loadJsPDF().catch(()=>{});
+const ESITO={si:"Presente",par:"Parziale",no:"Assente"};
+const fname=v=>`Controllo_attrezzature_${v.edrc.replace(/[^\wÀ-ÿ\-]+/g,"_")}_${v.data||today()}.pdf`;
+function buildPDF(v){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const s=stat(v),W=210,H=297,M=14,CW=W-2*M;
+  const BLUE=[31,63,122],INK=[23,32,46],MUT=[93,107,126],LINE=[223,228,236];
+  let y=M;
+  const need=h=>{if(y+h>H-M-6){doc.addPage();y=M;return true}return false};
+  // Intestazione
+  doc.setFillColor(...BLUE);doc.rect(0,0,W,22,"F");
+  doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(13);
+  doc.text("Controllo attrezzature offerte – Lotto 13",M,10);
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);
+  doc.text("Servizi di catering Ministero della Difesa · RTI Vivenda / Itaca · Migliorie di adeguamento dei siti (EDRC)",M,16);
+  y=30;doc.setTextColor(...INK);doc.setFontSize(9.5);
+  [["EDRC / sito",v.edrc],["Servizio",(v.tipo==="completo"?"Catering completo":"Catering veicolato")+" – "+FASCE[v.fascia]],["Data verifica",fmt(v.data)],["Verificatore",v.op||"–"]].forEach(([k,val])=>{
+    doc.setFont("helvetica","bold");doc.text(k+":",M,y);
+    doc.setFont("helvetica","normal");const t=doc.splitTextToSize(String(val),CW-32);doc.text(t,M+32,y);y+=5*t.length;
+  });
+  y+=1;
+  doc.setDrawColor(...LINE);doc.setFillColor(244,246,249);doc.roundedRect(M,y,CW,10,2,2,"FD");
+  doc.setFont("helvetica","bold");doc.setFontSize(9);
+  doc.text(`Esito: ${s.si} presenti · ${s.par} parziali · ${s.no} assenti · ${s.nd} non verificate su ${s.tot} voci${s.scarti?` · ${s.scarti} con quantità inferiore`:""}`,M+3,y+6.3);
+  y+=15;
+  // Tabella
+  const cols=[{h:"Attrezzatura",w:70},{h:"Offerti",w:15,a:"right"},{h:"Rilevati",w:16,a:"right"},{h:"Esito",w:27},{h:"Note",w:CW-128}];
+  const head=()=>{doc.setFillColor(...BLUE);doc.rect(M,y,CW,7,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(8.5);
+    let x=M;cols.forEach(c=>{doc.text(c.h,c.a?x+c.w-2:x+2,y+4.8,{align:c.a||"left"});x+=c.w});y+=7;doc.setTextColor(...INK)};
+  head();
+  let last="";
+  s.it.forEach(i=>{
+    const r=v.r[i.id]||{};
+    const low=!!r.s&&r.q!==undefined&&r.q!==""&&+r.q<i.q;
+    let es=r.s?ESITO[r.s]:"Non verificata";if(low&&r.s==="si")es="Presente – quantità inferiore";
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);
+    const nome=doc.splitTextToSize(i.nome,cols[0].w-4),esl=doc.splitTextToSize(es,cols[3].w-4);
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);
+    const forn=doc.splitTextToSize(i.forn,cols[0].w-4),note=doc.splitTextToSize(r.n||"",cols[4].w-4);
+    const h=Math.max(nome.length*3.6+forn.length*3.2,note.length*3.2,esl.length*3.6)+3;
+    if(i.z!==last){if(need(6+h))head();doc.setFillColor(229,234,243);doc.rect(M,y,CW,6,"F");doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(...BLUE);doc.text(Z[i.z].toUpperCase(),M+2,y+4.2);doc.setTextColor(...INK);y+=6;last=i.z}
+    else if(need(h))head();
+    let x=M;
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(nome,x+2,y+4);
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(forn,x+2,y+4+nome.length*3.6);doc.setTextColor(...INK);
+    x+=cols[0].w;doc.setFontSize(8.5);doc.text(String(i.q),x+cols[1].w-2,y+4,{align:"right"});
+    x+=cols[1].w;doc.text(r.q!==undefined&&r.q!==""?String(r.q):"–",x+cols[2].w-2,y+4,{align:"right"});
+    x+=cols[2].w;doc.setTextColor(...(r.s==="no"||low?[179,38,30]:r.s==="par"?[160,98,0]:r.s==="si"?[29,122,70]:MUT));
+    doc.setFont("helvetica","bold");doc.text(esl,x+2,y+4);doc.setTextColor(...INK);doc.setFont("helvetica","normal");
+    x+=cols[3].w;doc.setFontSize(7.5);doc.text(note,x+2,y+4);
+    y+=h;doc.setDrawColor(...LINE);doc.line(M,y,M+CW,y);
+  });
+  // Foto
+  const conFoto=s.it.filter(i=>(v.foto[i.id]||[]).length);
+  if(conFoto.length){
+    y+=8;need(60);
+    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...BLUE);doc.text("Documentazione fotografica",M,y);doc.setTextColor(...INK);y+=6;
+    const B=40,G=44;
+    conFoto.forEach(i=>{
+      need(6+G);
+      doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(doc.splitTextToSize(i.nome,CW)[0],M,y+3);y+=5;
+      let x=M;
+      v.foto[i.id].forEach((p,k)=>{
+        if(k&&k%4===0){y+=G;x=M;need(G)}
+        try{const pr=doc.getImageProperties(p),sc=Math.min(B/pr.width,B/pr.height),w=pr.width*sc,hh=pr.height*sc;
+          doc.addImage(p,"JPEG",x+(B-w)/2,y+(B-hh)/2,w,hh);doc.setDrawColor(...LINE);doc.rect(x,y,B,B)}catch(_){}
+        x+=G;
+      });
+      y+=G+2;
+    });
+  }
+  // Firme
+  y+=6;need(28);y+=10;
+  doc.setFont("helvetica","normal");doc.setFontSize(9);
+  doc.text("Il verificatore",M,y);doc.text("Il referente del sito",M+CW/2+6,y);
+  y+=14;doc.setDrawColor(...INK);doc.line(M,y,M+CW/2-6,y);doc.line(M+CW/2+6,y,M+CW,y);
+  // Piè di pagina
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);
+    doc.text(`${v.edrc} – ${fmt(v.data)}`,M,H-7);doc.text(`Pagina ${p} di ${n}`,W-M,H-7,{align:"right"})}
+  return doc;
 }
 if(DB.cur&&cur())check();else home();
 </script>
